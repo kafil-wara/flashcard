@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AttemptResult {
+  CORRECT
+  CLOSE
+  WRONG
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions      Session[]
+  userCards     UserCard[]
+  attempts      CardAttempt[]
+  dailyActivity DailyActivity[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Deck {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  sourceLanguage String
+  targetLanguage String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  cards Card[]
+}
+
+model CardType {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  color     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cards Card[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cards Card[]
+}
+
+model Card {
+  id         String   @id @default(cuid())
+  deckId     String
+  typeId     String
+  categoryId String
+  prompt     String
+  answer     String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  deck     Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  type     CardType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  answers   CardAnswer[]
+  userCards UserCard[]
+  attempts  CardAttempt[]
+
+  @@index([deckId])
+  @@index([typeId])
+  @@index([categoryId])
+}
+
+model CardAnswer {
+  id        String   @id @default(cuid())
+  cardId    String
+  answer    String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, answer])
+  @@index([cardId])
+}
+
+model UserCard {
+  id             String   @id @default(cuid())
+  userId         String
+  cardId         String
+  difficulty     Int
+  lastReviewedAt DateTime?
+  nextReviewAt   DateTime?
+  intervalDays   Int      @default(0)
+  correctStreak  Int      @default(0)
+  wrongStreak    Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+  @@index([userId, nextReviewAt])
+  @@index([cardId])
+}
+
+model CardAttempt {
+  id            String        @id @default(cuid())
+  userId        String
+  cardId        String
+  attemptNumber Int
+  result        AttemptResult
+  answerText    String
+  createdAt     DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([cardId])
+}
+
+model DailyActivity {
+  id             String   @id @default(cuid())
+  userId         String
+  date           DateTime
+  completedCount Int      @default(0)
+  correctCount   Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
