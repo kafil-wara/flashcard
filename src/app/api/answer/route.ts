@@ -37,11 +37,13 @@ export async function POST(request: Request) {
   ];
   const result = classifyAnswer(answerText, answerPool);
 
+  // Close grants +2 tries once per card.
   const nextAllowedTries =
-    result === "close" ? Math.max(allowedTries, attemptNumber + 2) : allowedTries;
-  const done =
-    result === "correct" ||
-    (result === "wrong" && attemptNumber >= nextAllowedTries);
+    result === "close" && allowedTries <= 2
+      ? Math.max(allowedTries, attemptNumber + 2)
+      : allowedTries;
+  // End the card on the final try for wrong or close.
+  const done = result === "correct" || attemptNumber >= nextAllowedTries;
 
   await db.cardAttempt.create({
     data: {

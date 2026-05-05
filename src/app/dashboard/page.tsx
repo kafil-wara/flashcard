@@ -25,8 +25,12 @@ export default async function Page() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-        <p className="text-sm text-slate-600">Welcome back, {user.email}.</p>
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          Dashboard
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Welcome back, {user.email}.
+        </p>
       </div>
 
       <form
@@ -39,7 +43,7 @@ export default async function Page() {
             Deck
           </label>
           <select
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
             id="deck"
             name="deck"
             defaultValue={decks[0]?.slug}
@@ -56,7 +60,7 @@ export default async function Page() {
             Mode
           </label>
           <select
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
             id="mode"
             name="mode"
             defaultValue="all"

@@ -14,7 +14,7 @@ export default function LoginForm() {
         Email
       </label>
       <input
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
         id="email"
         name="email"
         type="email"
@@ -25,7 +25,7 @@ export default function LoginForm() {
         Password
       </label>
       <input
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
         id="password"
         name="password"
         type="password"
